@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Darul Hikima Chat</title>
+  <meta name="theme-color" content="#0B3D2E">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================
+       1. VARIABLES & THEMING
+       ========================================== */
+    :root {
+      --primary: #0B3D2E;
+      --primary-light: #146356;
+      --accent: #C9A227;
+      --accent-light: #F6E9BE;
+      
+      --bg-main: #F4F6F5;
+      --surface: #FFFFFF;
+      --surface-sub: #EAF0ED;
+      --border: #D8E2DC;
+      
+      --text-main: #111B18;
+      --text-sub: #5A6E65;
+      --text-faint: #8E9F97;
+      
+      --bubble-in: #FFFFFF;
+      --bubble-out: #D2EBDC;
+      
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --shadow-sm: 0 2px 6px rgba(0,0,0,0.05);
+      --shadow-md: 0 6px 16px rgba(0,0,0,0.08);
+      
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #070F0D;
+      --surface: #101E1A;
+      --surface-sub: #172A25;
+      --border: #1F3831;
+      
+      --text-main: #EDF5F2;
+      --text-sub: #A2B5AC;
+      --text-faint: #677A72;
+      
+      --bubble-in: #172A25;
+      --bubble-out: #154D3B;
+    }
+
+    /* Standard Utility for Hidden Elements */
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Reset */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ==========================================
+       2. APP CONTAINER
+       ========================================== */
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-main);
+      position: relative;
+      box-shadow: 0 0 30px rgba(0,0,0,0.15);
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      color: var(--primary);
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    /* Tabs Nav */
+    .tabs-nav {
+      display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: none;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+    }
+    .tab-btn.active {
+      color: var(--primary-light);
+    }
+    [data-theme="dark"] .tab-btn.active {
+      color: var(--accent);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 20%;
+      width: 60%;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* Panels Container */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+    }
+    .panel {
+      padding: 12px;
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    /* ==========================================
+       3. COMPONENTS
+       ========================================== */
+    /* Status Ring Items */
+    .status-bar {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .status-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      gap: 4px;
+      cursor: pointer;
+    }
+    .avatar-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(45deg, var(--accent), var(--primary-light));
+    }
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface-sub);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Chat List Item */
+    .chat-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      margin-bottom: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .chat-card:active {
+      transform: scale(0.98);
+    }
+    .chat-info {
+      flex: 1;
+    }
+    .chat-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .chat-preview {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    /* ==========================================
+       4. MODALS & VIEWERS (FIXED ISSUES)
+       ========================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      color: #fff;
+    }
+    .modal-header {
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .modal-body {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-title">
+        <div class="brand-icon">H</div>
+        <span>Darul Hikima</span>
+      </div>
+      <button id="themeToggle" style="background:none; border:none; color:#fff; cursor:pointer;">
+        🌙 / ☀️
+      </button>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-tab="chats">Chats</button>
+      <button class="tab-btn" data-tab="groups">Groups</button>
+      <button class="tab-btn" data-tab="status">Status</button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- CHATS PANEL -->
+      <section id="panel-chats" class="panel active">
+        
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <div class="status-item" id="openStatusBtn">
+            <div class="avatar-ring">
+              <div class="avatar-inner">Kai</div>
+            </div>
+            <span>Matsayi Na</span>
+          </div>
+        </div>
+
+        <!-- Chat List -->
+        <div class="chat-list">
+          <div class="chat-card">
+            <div class="avatar-inner" style="width: 44px; height: 44px; border-radius:50%;">A</div>
+            <div class="chat-info">
+              <div class="chat-name">Ahmad Muhammed</div>
+              <div class="chat-preview">Sannu, ya aikin?</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- GROUPS PANEL -->
+      <section id="panel-groups" class="panel">
+        <p style="color: var(--text-sub); text-align: center; margin-top: 20px;">
+          Babu rukunai (Groups) a yanzu.
+        </p>
+      </section>
+
+      <!-- STATUS PANEL -->
+      <section id="panel-status" class="panel">
+        <p style="color: var(--text-sub); text-align: center; margin-top: 20px;">
+          Latsa "Matsayi Na" domin duba sabbin labarai.
+        </p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- STATUS VIEWER MODAL (Tareda Tabbatar da Hidden Property) -->
+  <div id="statusViewer" class="modal-overlay" hidden>
+    <div class="modal-header">
+      <span>Matsayi (Status Update)</span>
+      <button class="close-btn" id="closeStatusBtn">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h2>Barka da zuwa Darul Hikima Chat!</h2>
+    </div>
+  </div>
+
+  <!-- Javascript Implementation -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      
+      // 1. Tab Switching Logic
+      const tabs = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.panel');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+
+          tab.classList.add('active');
+          const targetPanel = document.getElementById(`panel-${tab.dataset.tab}`);
+          if (targetPanel) targetPanel.classList.add('active');
+        });
+      });
+
+      // 2. Dark Mode Toggle Logic
+      const themeBtn = document.getElementById('themeToggle');
+      themeBtn.addEventListener('click', () => {
+        const currentTheme = document.body.getAttribute('data-theme');
+        if (currentTheme === 'dark') {
+          document.body.removeAttribute('data-theme');
+        } else {
+          document.body.setAttribute('data-theme', 'dark');
+        }
+      });
+
+      // 3. Status Viewer Modal Control (Maganin Black Screen Issue)
+      const statusViewer = document.getElementById('statusViewer');
+      const openStatusBtn = document.getElementById('openStatusBtn');
+      const closeStatusBtn = document.getElementById('closeStatusBtn');
+
+      openStatusBtn.addEventListener('click', () => {
+        statusViewer.removeAttribute('hidden');
+      });
+
+      closeStatusBtn.addEventListener('click', () => {
+        statusViewer.setAttribute('hidden', '');
+      });
+
+    });
+  </script>
+</body>
+</html>
